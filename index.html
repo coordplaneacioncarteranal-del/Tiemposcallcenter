@@ -464,6 +464,7 @@
       <div class="loader-src" id="src-3"><div class="dot"></div> Junio</div>
       <div class="loader-src" id="src-4"><div class="dot"></div> Julio</div>
       <div class="loader-src" id="src-5"><div class="dot"></div> Agosto</div>
+      <div class="loader-src" id="src-6"><div class="dot"></div> Septiembre</div>
       <div class="loader-src" id="src-conn"><div class="dot"></div> Conexión Global</div>
       <div class="loader-src" id="src-pausas"><div class="dot"></div> Pausas Agente</div>
     </div>
@@ -902,12 +903,13 @@ function toggleTheme() {
    FUENTES CSV
 ===================================================== */
 const SOURCES = [
-  { label: 'Bimestre 1', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTP8ak2bDBc501ARPlYnVRDvXe-g6ivAbaj1lg4-li0FdalqBEmKQn86UHfuCMPduqirCqjPoCA2jZ_/pub?output=csv' },
-  { label: 'Bimestre 2', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFI0K2Aa5hVpghUqttAaseqpI20aLWjPdMHwFEFMw-YPBU8gflJLvQeM6_kSkhU-WMV65NKQTOiCRQ/pub?output=csv' },
-  { label: 'Mayo',       url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQmV51KQMWke87RVRWB78OSSNTTBChhrfwDWX6sokyfb6NmwAkjQI2ud_QMpbHXR3lQhK41AO6qrZtW/pub?output=csv' },
-  { label: 'Junio',      url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRIFvBvZR-_qKXRXdSxQ_2TctzxSV9c8ckHiydZx79e5WYa48nzGGh7_7_VzpiMXY4QvCzdce3zd0kP/pub?output=csv' },
-  { label: 'Julio',      url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSLRW-4VXxENnXto6Qm4NG2NLDo5uQxdrEVhWBkACJ1yRX9g4-g4zZ6XXXdJHaRpuEWxsFptyMF5xGS/pub?output=csv' },
-  { label: 'Agosto',     url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRN55KvSdZCyV0-GRi_BvLlQR28vVEMqPT32m6MkhBAaM5cw5taCGhgha8rC7vlyMGm8b92whC5hO39/pub?output=csv' }
+  { label: 'Bimestre 1',  url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTP8ak2bDBc501ARPlYnVRDvXe-g6ivAbaj1lg4-li0FdalqBEmKQn86UHfuCMPduqirCqjPoCA2jZ_/pub?output=csv' },
+  { label: 'Bimestre 2',  url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFI0K2Aa5hVpghUqttAaseqpI20aLWjPdMHwFEFMw-YPBU8gflJLvQeM6_kSkhU-WMV65NKQTOiCRQ/pub?output=csv' },
+  { label: 'Mayo',        url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQmV51KQMWke87RVRWB78OSSNTTBChhrfwDWX6sokyfb6NmwAkjQI2ud_QMpbHXR3lQhK41AO6qrZtW/pub?output=csv' },
+  { label: 'Junio',       url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRIFvBvZR-_qKXRXdSxQ_2TctzxSV9c8ckHiydZx79e5WYa48nzGGh7_7_VzpiMXY4QvCzdce3zd0kP/pub?output=csv' },
+  { label: 'Julio',       url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSLRW-4VXxENnXto6Qm4NG2NLDo5uQxdrEVhWBkACJ1yRX9g4-g4zZ6XXXdJHaRpuEWxsFptyMF5xGS/pub?output=csv' },
+  { label: 'Agosto',      url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRN55KvSdZCyV0-GRi_BvLlQR28vVEMqPT32m6MkhBAaM5cw5taCGhgha8rC7vlyMGm8b92whC5hO39/pub?output=csv' },
+  { label: 'Septiembre',  url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNbndsD8qwLNLPneUFaWbJ99bu-dAuT0E4zEa7b-V75cebMGoMfkROMusxQytl_-MW0xyIpIktn9vk/pub?output=csv' }
 ];
 const SRC_CONN = { label: 'Conexión Global', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRSyXhcFXWElVFLtZ27iug4lK38P-fce9ro9ic0xaEyLqRg2TZzXeLsaQ42Uy7QLr4liH9wtuuZbJYL/pub?output=csv' };
 const SRC_PAUSAS = { label: 'Pausas Agente', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSKOFu57j7JyNvPIhGo5tyeus54EB5ce0ye2H83Z2YRv_beFaHn0k7WJTQfMf9IMwqGUlhGDebQtH2N/pub?output=csv' };
@@ -926,13 +928,15 @@ function normalize(str) {
 const COL_MAP = {
   fecha:         ['fecha', 'date', 'fechallamada', 'fechagestion', 'fecha_llamada'],
   hora:          ['hora', 'hora_inicio', 'horainicio', 'hour', 'time', 'horallamada'],
-  resultado:     ['resultado', 'result', 'estado', 'status', 'disposicion', 'tipificacion'],
+  inicio:        ['inicio', 'inicio_llamada', 'hora_inicio', 'start', 'start_time'],
+  final:         ['final', 'fin', 'hora_final', 'end', 'end_time', 'hora_fin', 'finllamada'],
+  resultado:     ['resultado', 'result', 'estado', 'status', 'disposicion'],
   campana:       ['campaña', 'campana', 'campaign', 'nombre_campana', 'nombrecampana'],
   agente:        ['agente', 'agent', 'asesor', 'usuario', 'user', 'ejecutivo'],
-  tiempoHablado: ['tiempohablado', 'tiempo_hablado', 'duracion', 'duration', 'talktime', 'talk_time', 'hablado', 'tiempo', 'tiempo hablado'], // <-- Agrega 'tiempo hablado'
-  tiempoTipif:   ['tiempotipificacion', 'tiempodetipificacion', 'tiempo_tipificacion', 'acw', 'wrap', 'tipificacion'],
-  ob: ['ob', 'aplica', 'observacion', 'observaciones', 'tipificacion', 'flag'],
-  telefono: ['telefono', 'numero', 'celular', 'phone', 'destino', 'marcado', 'movil', 'identificacion', 'marcar']
+  tiempoHablado: ['tiempohablado', 'tiempo hablado', 'tiempo_hablado', 'talktime', 'talk_time', 'hablado'],
+  tiempoTipif:   ['tiempo tipificacion', 'tiempotipificacion', 'tiempo_tipificacion', 'tiempodetipificacion', 'tiempo de tipificacion', 'acw', 'wrap'],
+  ob:            ['ob', 'observacion', 'observaciones', 'aplica', 'flag'],
+  telefono:      ['telefono', 'numero', 'celular', 'phone', 'destino', 'marcado', 'movil', 'identificacion', 'marcar']
 };
 function buildColIndex(headers) {
   const normHeaders = headers.map(h => ({ orig: h, norm: normalize(h) }));
@@ -967,9 +971,10 @@ function buildColIndex(headers) {
     }
   }
   
-  if (!index.telefono && headers.length >= 9) {
-    index.telefono = headers[8];
-  }
+  // Fallbacks posicionales para columnas clave del sistema de call center
+  if (!index.telefono && headers.length >= 9) index.telefono = headers[8];
+  if (!index.inicio   && headers.length >= 3) index.inicio   = headers[2]; // INICIO siempre col 2
+  if (!index.final    && headers.length >= 4) index.final    = headers[3]; // FINAL siempre col 3
   return index;
 }
 /* =====================================================
@@ -982,25 +987,108 @@ function parseTime(val) {
   if (val === undefined || val === null || val === '') return 0;
   
   let s = String(val).trim();
-  if (!s || s === '0' || s === 'null' || s === '#n/a') return 0;
+  if (!s || s === '0' || s === 'null' || s.toLowerCase() === '#n/a' || s.toLowerCase() === 'n/a') return 0;
   
-  // 1. Si es un número decimal muy pequeño (formato de fecha/hora de Excel/Sheets)
-  // Convertimos el valor absoluto a segundos (multiplicando por 86400 segundos que tiene un día)
-  const num = parseFloat(s.replace(',', '.'));
-  if (!isNaN(num) && Math.abs(num) < 1 && num !== 0) {
-    return Math.abs(num) * 86400;
-  }
-  // 2. Si el formato viene como HH:MM:SS
+  // 1. Si el formato viene como HH:MM:SS o MM:SS
   if (s.includes(':')) {
     const parts = s.split(':').map(Number);
     if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + (parts[2] || 0);
     if (parts.length === 2) return (parts[0] * 60) + (parts[1] || 0);
   }
   
-  // 3. Limpieza estándar para números puros
-  const n = parseFloat(s.replace(/[^0-9.]/g, ''));
-  return isNaN(n) ? 0 : n;
+  const num = parseFloat(s.replace(',', '.'));
+  if (isNaN(num)) return 0;
+  
+  // 2. Si es un número decimal muy pequeño (fracción de día - formato Excel/Sheets)
+  // 0.000347... => fracción de 1 día => * 86400 segundos
+  if (Math.abs(num) < 1 && num !== 0) {
+    return Math.round(Math.abs(num) * 86400);
+  }
+  
+  // 3. Si es un número mayor o igual a 1 (ya en segundos)
+  return Math.abs(Math.round(num));
 }
+/* =====================================================
+   PARSEO DE TIEMPO DE RELOJ HH:MM:SS → segundos
+===================================================== */
+function parseTimeOfDay(val) {
+  if (!val) return -1;
+  const s = String(val).trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return -1;
+  return parseInt(m[1]) * 3600 + parseInt(m[2]) * 60 + (parseInt(m[3]) || 0);
+}
+/* =====================================================
+   CÁLCULO AUTOMÁTICO TIEMPO MUERTO (FALLBACK)
+   Si TIEMPO TIPIFICACION = 0, calcula la brecha entre
+   el FINAL de una llamada y el INICIO de la siguiente,
+   por agente y fecha.
+===================================================== */
+function computeTiempoMuerto(allRows) {
+  const conInicio = allRows.filter(r => r.inicioRaw).length;
+  const conFinal  = allRows.filter(r => r.finalRaw).length;
+  const aplica    = allRows.filter(r => r.ob === 'APLICA').length;
+  const aplicaCero= allRows.filter(r => r.ob === 'APLICA' && r.tiempoTipif === 0).length;
+  console.log(`%c[computeTiempoMuerto] Total rows: ${allRows.length} | con inicioRaw: ${conInicio} | con finalRaw: ${conFinal} | OB=APLICA: ${aplica} | APLICA con tipif=0: ${aplicaCero}`, 'color:#f59e0b');
+
+  // Muestra muestra de inicioRaw para diagnóstico
+  const sample = allRows.filter(r => r.inicioRaw).slice(0, 3);
+  sample.forEach((r, i) => console.log(`  Muestra ${i}: inicioRaw="${r.inicioRaw}" finalRaw="${r.finalRaw}" ob="${r.ob}" tipif=${r.tiempoTipif}`));
+
+  if (conInicio === 0 || conFinal === 0) {
+    console.warn('[computeTiempoMuerto] ⚠️ No se encontraron columnas INICIO/FINAL. Revisa el sheet.');
+    return;
+  }
+  if (aplicaCero === 0) {
+    console.log('[computeTiempoMuerto] Todos los registros OB=APLICA ya tienen tiempoTipif > 0. Nada que calcular.');
+    return;
+  }
+
+  // Agrupar TODOS los registros por agente + fecha
+  const byKey = {};
+  allRows.forEach(r => {
+    if (!r.fecha || !r.inicioRaw) return;
+    const key = `${r.agente}|||${r.fecha.toISOString().slice(0,10)}`;
+    if (!byKey[key]) byKey[key] = [];
+    byKey[key].push(r);
+  });
+
+  let computed = 0;
+  Object.values(byKey).forEach(group => {
+    // Ordenar cronológicamente por hora de inicio
+    group.sort((a, b) => parseTimeOfDay(a.inicioRaw) - parseTimeOfDay(b.inicioRaw));
+
+    for (let i = 0; i < group.length - 1; i++) {
+      const cur  = group[i];
+      const next = group[i + 1];
+
+      // Solo calcular para registros OB=APLICA con tipif = 0
+      if (cur.ob !== 'APLICA' || cur.tiempoTipif !== 0) continue;
+      if (!cur.finalRaw || !next.inicioRaw) continue;
+
+      const finalSec  = parseTimeOfDay(cur.finalRaw);
+      const inicioSec = parseTimeOfDay(next.inicioRaw);
+      if (finalSec < 0 || inicioSec < 0) continue;
+
+      const gap = inicioSec - finalSec;
+      // Solo usar si brecha positiva y dentro de la misma jornada (máx 8 horas)
+      if (gap > 0 && gap <= 28800) {
+        cur.tiempoTipif = gap;
+        cur.obAplica = true;
+        computed++;
+      }
+    }
+  });
+  const muestra = Object.values(byKey).flatMap(g => g).filter(r => r.ob === 'APLICA').slice(0, 5);
+  if (muestra.length > 0) {
+    console.log('%c[computeTiempoMuerto] Muestra de brechas calculadas:', 'color:#f59e0b');
+    muestra.forEach((r, i) => {
+      console.log(`  [${i}] agente=${r.agente} | inicioRaw="${r.inicioRaw}" | finalRaw="${r.finalRaw}" | tiempoTipif=${r.tiempoTipif}`);
+    });
+  }
+  console.log(`%c[computeTiempoMuerto] ✅ Tiempos muertos calculados desde INICIO/FINAL: ${computed} registros`, 'color:#f59e0b;font-weight:bold');
+}
+
 function secsToHHMM(secs) {
   // Aseguramos que sea número
   let totalSegundos = Math.round(Number(secs) || 0);
@@ -1127,6 +1215,36 @@ function normalizeResultado(r) {
   return out;
 }
 /* =====================================================
+   NORMALIZACIÓN DE CAMPAÑAS
+   Oculta campañas inválidas y unifica nombres
+===================================================== */
+const CAMPANA_OCULTAR = [
+  'SIN CAMPAÑA', 'SIN CAMPANA', 'NO CAMPAÑA', 'NO CAMPANA',
+  'PRUEBA', 'COORDINACION', 'COORDINACIÓN', '#N/A', '#NA', 'N/A'
+];
+const CAMPANA_RENOMBRAR = {
+  'CONSOLIDACION':  'CONSOLIDACIÓN',
+  'FIDELIZACION':   'FIDELIZACIÓN',
+  'RETENCION':      'RETENCIÓN',
+  'RECORDACION':    'RECORDACIÓN',
+  'ACTUALIZACION':  'ACTUALIZACIÓN',
+};
+function normalizeCampana(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  const up = s.toUpperCase();
+  // Ocultar campañas no deseadas
+  for (const h of CAMPANA_OCULTAR) {
+    if (up === h || up.startsWith(h + '-') || up.startsWith(h + ' ')) return null;
+    if (up === h) return null;
+  }
+  // Renombrar variantes sin tilde
+  for (const [from, to] of Object.entries(CAMPANA_RENOMBRAR)) {
+    if (up === from || up === from + '-OUT' || up.startsWith(from + ' ')) return to;
+  }
+  return s;
+}
+/* =====================================================
    FETCH + PARSE CSV
 ===================================================== */
 function fetchCSV(url) {
@@ -1159,34 +1277,46 @@ function mapRow(row, colIdx, source) {
   const resRaw   = get('resultado');
   const resultado = normalizeResultado(resRaw);
   const esContestada = (resultado === 'Contestada');
-  // Lógica: Si es contestada, multiplicamos por 60 para convertir minutos a segundos. 
-  // Si no es contestada, el tiempo es 0.
+
+  // Tiempo hablado: puede venir como fracción de día (Sheets) o ya en minutos/segundos
   let tHablado = 0;
   if (esContestada) {
-      const valorMinutos = parseFloat(String(get('tiempoHablado')).replace(',', '.')) || 0;
-      tHablado = valorMinutos * 60;
+    const rawHablado = String(get('tiempoHablado')).replace(',', '.');
+    const numHablado = parseFloat(rawHablado) || 0;
+    // Si es fracción de día (< 1), convertir a segundos
+    if (numHablado > 0 && numHablado < 1) {
+      tHablado = Math.round(numHablado * 86400);
+    } else {
+      tHablado = numHablado * 60; // minutos a segundos
+    }
   }
-  const tTipif   = parseTime(get('tiempoTipif'));
+
+  // Tiempo de tipificación: parseTime maneja ambos formatos
+  const rawTipif = get('tiempoTipif');
+  const tTipif   = parseTime(rawTipif);
   const ob       = String(get('ob')).trim().toUpperCase();
   const telefono = String(get('telefono')).trim() || 'Desconocido';
-  
+
   const mesLabel = getMesLabelCached(dateObj);
-  let campana = String(get('campana')).trim() || 'Sin campaña';
+
+  // Normalizar campaña: ocultar inválidas, unificar nombres
+  const rawCampana = String(get('campana')).trim();
+  const campanaFinal = normalizeCampana(rawCampana);
+  if (campanaFinal === null) return null; // excluir registros con campaña oculta o vacía
+  let campana = campanaFinal;
+
   let agente = String(get('agente')).trim() || 'Sin agente';
-  
+
+  // Ajustes especiales de campaña por agente
   const agenteUp = agente.toUpperCase();
   if (agenteUp.includes('ANYI COSSIO')) {
-    if (['Marzo', 'Abril', 'Mayo', 'Junio'].includes(mesLabel)) {
-      campana = 'BLINDAJE';
-    } else if (mesLabel === 'Julio') {
-      campana = 'RECORDACIÓN';
-    }
+    if (['Marzo', 'Abril', 'Mayo', 'Junio'].includes(mesLabel)) campana = 'BLINDAJE';
+    else if (mesLabel === 'Julio') campana = 'RECORDACIÓN';
   }
   if (agenteUp.includes('JUAN CAMILO GALEANO')) {
-    if (mesLabel === 'Julio') {
-      campana = 'BLINDAJE';
-    }
+    if (mesLabel === 'Julio') campana = 'BLINDAJE';
   }
+
 
   return {
     _source: source,
@@ -1198,6 +1328,8 @@ function mapRow(row, colIdx, source) {
     tiempoTipif: tTipif, 
     ob: ob,
     telefono: telefono,
+    inicioRaw: get('inicio'),
+    finalRaw:  get('final'),
     esContestada: esContestada,
     esBuzon: esContestada && tHablado < 10,
     obAplica: ob === 'APLICA'
@@ -1246,6 +1378,16 @@ async function loadAllData() {
       
       if (type === 'analytics') {
         const colIdx = buildColIndex(headers);
+
+        // DIAGNÓSTICO: mostrar columnas encontradas por fuente
+        const colReport = Object.entries(colIdx).map(([k,v]) => `${k}→"${v}"`).join(' | ');
+        console.log(`%c[SOURCE: ${src.label}] Columnas mapeadas: ${colReport}`, 'color:#0ea5e9;font-weight:bold');
+        console.log(`  Headers originales (${headers.length}): ${headers.join(', ')}`);
+
+        // Resetear contador debug de mapRow por fuente
+        mapRow._debugCount = 0;
+        mapRow._debugSource = src.label;
+
         const BATCH = 20000;
         const progEl = document.getElementById('loader-progress');
         for (let start = 0; start < rows.length; start += BATCH) {
@@ -1267,6 +1409,12 @@ async function loadAllData() {
           }
           await new Promise(resolve => setTimeout(resolve, 0));
         }
+
+        // Resumen de registros OB=APLICA con tipif para esta fuente
+        const aplica = allRows.filter(r => r._source === src.label && r.ob === 'APLICA');
+        const conTipif = aplica.filter(r => r.tiempoTipif > 0);
+        console.log(`%c  → ${src.label}: ${rows.length} filas | OB=APLICA: ${aplica.length} | con tiempoTipif>0: ${conTipif.length}`, 'color:#22c55e');
+
       } else if (type === 'conn') {
         for (let j = 0; j < rows.length; j++) {
           const row = rows[j];
@@ -1335,6 +1483,13 @@ async function loadAllData() {
   STATE.pausasData = pausasRows;
   
   if (allRows.length === 0) return generateDemoData();
+
+  // ❤️ CÁLCULO AUTOMÁTICO: si TIEMPO TIPIFICACION = 0, calcular desde INICIO/FINAL
+  computeTiempoMuerto(allRows);
+  const totalConTipifFinal = allRows.filter(r => r.ob === 'APLICA' && r.tiempoTipif > 0).length;
+  const totalAplicaFinal   = allRows.filter(r => r.ob === 'APLICA').length;
+  console.log(`%c[FINAL] OB=APLICA: ${totalAplicaFinal} | Con tiempoTipif>0 (después de cálculo): ${totalConTipifFinal}`, 'color:#22c55e;font-weight:bold;font-size:14px');
+
   return allRows;
 }
 function markLoader(i, status) {
@@ -2575,53 +2730,76 @@ function updateTipificacionCharts(data) {
   renderChart('chart-tipif-agent', 'Por Asesor (Top 10)', dAgent, '#f59e0b');
   renderChart('chart-tipif-mes', 'Por Mes', dMes, '#10b981');
 
-  // RENDER PIVOT TABLE
+  // RENDER PIVOT TABLE — Cruce TIEMPO TIPIFICACION (OB=APLICA) por Campaña x Mes
   const pivot = {};
   const monthsSet = new Set();
+  let totalAplica = 0, totalConTipif = 0;
+
   data.forEach(r => {
     if (r.ob !== 'APLICA') return;
+    totalAplica++;
     const camp = r.campana || 'Sin campaña';
-    const mes = r.mes || 'Desconocido';
-    const t = r.tiempoTipif || 0;
-    if (!pivot[camp]) pivot[camp] = {};
-    if (!pivot[camp][mes]) pivot[camp][mes] = { sum: 0, count: 0 };
+    const mes  = r.mes     || 'Desconocido';
+    const t    = Number(r.tiempoTipif) || 0;
+    if (t > 0) totalConTipif++;
+    if (!pivot[camp])       pivot[camp] = {};
+    if (!pivot[camp][mes])  pivot[camp][mes] = { sum: 0, count: 0, conTipif: 0 };
     pivot[camp][mes].sum += t;
     pivot[camp][mes].count++;
+    if (t > 0) pivot[camp][mes].conTipif++;
     monthsSet.add(mes);
   });
-  
-  const monthOrder = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+  console.log(`[Pivot Tipif] Registros OB=APLICA: ${totalAplica} | Con tiempoTipif>0: ${totalConTipif}`);
+
+  const monthOrder = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const months = Array.from(monthsSet).sort((a, b) => {
-    let idxA = monthOrder.indexOf(a);
-    let idxB = monthOrder.indexOf(b);
-    if(idxA === -1) idxA = 99;
-    if(idxB === -1) idxB = 99;
-    return idxA - idxB;
+    let ia = monthOrder.indexOf(a); let ib = monthOrder.indexOf(b);
+    if (ia === -1) ia = 99; if (ib === -1) ib = 99;
+    return ia - ib;
   });
-  
-  let html = `<div class="chart-subtitle" style="margin-bottom:0.5rem; margin-top:1rem; font-weight:600; color:var(--text-main);">Cruce de Promedio de Tipificación: Campaña vs. Mes</div>`;
+
+  // Encabezado de diagnóstico
+  const diagMsg = totalAplica === 0
+    ? '⚠️ No hay registros con OB=APLICA en los datos filtrados'
+    : totalConTipif === 0
+      ? `⚠️ Hay ${totalAplica} registros OB=APLICA pero todos tienen TIEMPO TIPIFICACION = 0. Revisar columna en el sheet.`
+      : '';
+
+  let html = `<div class="chart-subtitle" style="margin-bottom:0.5rem;margin-top:1rem;font-weight:600;color:var(--text-main);">Promedio Tiempo de Tipificación (OB=APLICA): Campaña × Mes</div>`;
+  if (diagMsg) {
+    html += `<div style="background:#fff3cd;color:#856404;padding:0.6rem 1rem;border-radius:8px;margin-bottom:0.75rem;font-size:0.85rem;font-weight:500;">${diagMsg}</div>`;
+  }
   html += `<div class="table-wrap"><table><thead><tr><th>Campaña</th>`;
   months.forEach(m => { html += `<th>${m}</th>`; });
   html += `</tr></thead><tbody>`;
-  
+
   const camps = Object.keys(pivot).sort();
-  if(camps.length === 0) {
-    html += `<tr><td colspan="${months.length + 1}" class="no-data">Sin datos</td></tr>`;
+  if (camps.length === 0) {
+    html += `<tr><td colspan="${months.length + 1}" class="no-data">Sin datos con OB=APLICA</td></tr>`;
   } else {
     camps.forEach(camp => {
       html += `<tr><td style="font-weight:600;">${escHTML(camp)}</td>`;
       months.forEach(m => {
         const cell = pivot[camp][m];
-        const avg = cell && cell.count > 0 ? Math.round(cell.sum / cell.count) : 0;
-        const text = avg > 0 ? secsToHHMM(avg) : '-';
-        html += `<td>${text}</td>`;
+        if (!cell || cell.count === 0) {
+          html += `<td style="color:var(--text-muted);">-</td>`;
+        } else {
+          const avg = Math.round(cell.sum / cell.count);
+          if (avg > 0) {
+            html += `<td style="color:var(--accent-blue);font-weight:600;">${secsToHHMM(avg)}</td>`;
+          } else {
+            // Hay registros APLICA pero tipif = 0 → mostrar indicador
+            html += `<td style="color:#f59e0b;font-size:0.8rem;" title="${cell.count} registros con OB=APLICA pero TIEMPO TIPIFICACION=0">⚠️ 00:00:00</td>`;
+          }
+        }
       });
       html += `</tr>`;
     });
   }
   html += `</tbody></table></div>`;
   const pivotEl = document.getElementById('tipif-pivot-table');
-  if(pivotEl) pivotEl.innerHTML = html;
+  if (pivotEl) pivotEl.innerHTML = html;
 }
 /* =====================================================
    TABLA DE AGENTES RENDER
