@@ -456,7 +456,7 @@
   <div class="loader-ring"></div>
   <div>
     <div class="loader-text" style="font-weight:700; font-size:1rem; color:#e2e8f0;">Cargando datos de Dyalogo</div>
-    <div class="loader-text" id="loader-progress">Consolidando 10 fuentes de datos...</div>
+    <div class="loader-text" id="loader-progress">Consolidando 12 fuentes de datos...</div>
     <div class="loader-sources" id="loader-sources">
       <div class="loader-src" id="src-0"><div class="dot"></div> Bimestre 1</div>
       <div class="loader-src" id="src-1"><div class="dot"></div> Bimestre 2</div>
@@ -466,6 +466,8 @@
       <div class="loader-src" id="src-5"><div class="dot"></div> Agosto</div>
       <div class="loader-src" id="src-6"><div class="dot"></div> Septiembre</div>
       <div class="loader-src" id="src-7"><div class="dot"></div> Octubre</div>
+      <div class="loader-src" id="src-8"><div class="dot"></div> Noviembre</div>
+      <div class="loader-src" id="src-9"><div class="dot"></div> Diciembre</div>
       <div class="loader-src" id="src-conn"><div class="dot"></div> Conexión Global</div>
       <div class="loader-src" id="src-pausas"><div class="dot"></div> Pausas Agente</div>
     </div>
@@ -485,6 +487,7 @@
       <button class="tab-btn" onclick="switchTab('connection')" id="btn-tab-connection">Conexión y Pausas</button>
     </div>
     <span class="badge">LIVE DATA</span>
+    <button id="btn-refresh-cache" onclick="forceRefreshData()" title="Actualizar datos desde Google Sheets" style="background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.3); color:var(--accent-blue); border-radius:8px; padding:.28rem .65rem; font-size:.75rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:.3rem;">🔄 Actualizar</button>
     <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
     <button id="toggle-sidebar" onclick="toggleSidebar()" title="Mostrar/Ocultar Filtros" style="margin-left: 0.5rem; background: transparent; border: none; font-size: 1.3rem; cursor: pointer;">☰</button>
     <span id="last-update" style="margin-left:auto">—</span>
@@ -911,7 +914,9 @@ const SOURCES = [
   { label: 'Julio',       url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSLRW-4VXxENnXto6Qm4NG2NLDo5uQxdrEVhWBkACJ1yRX9g4-g4zZ6XXXdJHaRpuEWxsFptyMF5xGS/pub?output=csv' },
   { label: 'Agosto',      url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRN55KvSdZCyV0-GRi_BvLlQR28vVEMqPT32m6MkhBAaM5cw5taCGhgha8rC7vlyMGm8b92whC5hO39/pub?output=csv' },
   { label: 'Septiembre',  url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNbndsD8qwLNLPneUFaWbJ99bu-dAuT0E4zEa7b-V75cebMGoMfkROMusxQytl_-MW0xyIpIktn9vk/pub?output=csv' },
-  { label: 'Octubre',     url: 'https://docs.google.com/spreadsheets/d/1Lzjl7kH1GAmzYO4lfpJEml10WBk53Nh0qBBBxFHzQwI/export?format=csv' }
+  { label: 'Octubre',     url: 'https://docs.google.com/spreadsheets/d/1Lzjl7kH1GAmzYO4lfpJEml10WBk53Nh0qBBBxFHzQwI/export?format=csv' },
+  { label: 'Noviembre',   url: 'https://docs.google.com/spreadsheets/d/1OuBzWtc2V_SbbkFDtJAqgwdIORuiWZ1rBmLg6lx6JTg/export?format=csv' },
+  { label: 'Diciembre',   url: 'https://docs.google.com/spreadsheets/d/15iFmj4Adktff6Z9lekAmBPNBC4fFnROkRNcOuU5ohqo/export?format=csv' }
 ];
 const SRC_CONN = { label: 'Conexión Global', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRSyXhcFXWElVFLtZ27iug4lK38P-fce9ro9ic0xaEyLqRg2TZzXeLsaQ42Uy7QLr4liH9wtuuZbJYL/pub?output=csv' };
 const SRC_PAUSAS = { label: 'Pausas Agente', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSKOFu57j7JyNvPIhGo5tyeus54EB5ce0ye2H83Z2YRv_beFaHn0k7WJTQfMf9IMwqGUlhGDebQtH2N/pub?output=csv' };
@@ -941,7 +946,7 @@ const COL_MAP = {
   telefono:      ['telefono', 'numero', 'celular', 'phone', 'destino', 'marcado', 'movil', 'identificacion', 'marcar']
 };
 function buildColIndex(headers) {
-  const normHeaders = headers.map(h => ({ orig: h, norm: normalize(h) }));
+  const normHeaders = headers.map((h, idx) => ({ idx, orig: String(h || ''), norm: normalize(h) }));
   const index = {};
   
   for (const [canon, variants] of Object.entries(COL_MAP)) {
@@ -969,14 +974,14 @@ function buildColIndex(headers) {
     }
     
     if (found) { 
-      index[canon] = found.orig; 
+      index[canon] = found.idx; 
     }
   }
   
   // Fallbacks posicionales para columnas clave del sistema de call center
-  if (!index.telefono && headers.length >= 9) index.telefono = headers[8];
-  if (!index.inicio   && headers.length >= 3) index.inicio   = headers[2]; // INICIO siempre col 2
-  if (!index.final    && headers.length >= 4) index.final    = headers[3]; // FINAL siempre col 3
+  if (index.telefono === undefined && headers.length >= 9) index.telefono = 8;
+  if (index.inicio   === undefined && headers.length >= 3) index.inicio   = 2;
+  if (index.final    === undefined && headers.length >= 4) index.final    = 3;
   return index;
 }
 /* =====================================================
@@ -1247,13 +1252,81 @@ function normalizeCampana(raw) {
   return s;
 }
 /* =====================================================
-   FETCH + PARSE CSV
+   CACHÉ LOCAL INDEXEDDB (CARGA INSTANTÁNEA)
+===================================================== */
+const CACHE_DB_NAME = 'dyalogo_dashboard_cache';
+const CACHE_STORE   = 'snapshots';
+const CACHE_TTL_MS  = 12 * 60 * 60 * 1000; // 12 horas
+const CACHE_VERSION = 'v2|' + SOURCES.map(s => s.label + ':' + s.url.slice(-24)).join('|') + '|' + SRC_CONN.url.slice(-16) + '|' + SRC_PAUSAS.url.slice(-16);
+
+function openCacheDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+    const req = indexedDB.open(CACHE_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(CACHE_STORE)) {
+        req.result.createObjectStore(CACHE_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function readCache() {
+  try {
+    const db = await openCacheDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(CACHE_STORE, 'readonly');
+      const req = tx.objectStore(CACHE_STORE).get('latest');
+      req.onsuccess = () => {
+        const val = req.result;
+        if (!val || val.version !== CACHE_VERSION || (Date.now() - val.savedAt) > CACHE_TTL_MS) {
+          resolve(null);
+        } else {
+          resolve(val);
+        }
+      };
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) { return null; }
+}
+async function writeCache(payload) {
+  try {
+    const db = await openCacheDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(CACHE_STORE, 'readwrite');
+      tx.objectStore(CACHE_STORE).put({ ...payload, version: CACHE_VERSION, savedAt: Date.now() }, 'latest');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) { console.warn('[Cache] No se pudo guardar en IndexedDB:', e); }
+}
+async function clearCache() {
+  try {
+    const db = await openCacheDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(CACHE_STORE, 'readwrite');
+      tx.objectStore(CACHE_STORE).delete('latest');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+async function forceRefreshData() {
+  const btn = document.getElementById('btn-refresh-cache');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Actualizando...'; }
+  await clearCache();
+  location.reload();
+}
+
+/* =====================================================
+   FETCH + PARSE CSV (MODO ARRAY — ~3X MÁS RÁPIDO)
 ===================================================== */
 function fetchCSV(url) {
   return new Promise((resolve, reject) => {
     Papa.parse(url, {
       download: true,
-      header: true,
+      header: false,
       skipEmptyLines: true,
       dynamicTyping: false,
       worker: true,
@@ -1267,8 +1340,8 @@ function fetchCSV(url) {
 }
 function mapRow(row, colIdx, source) {
   const get = (col) => {
-    const key = colIdx[col];
-    return key ? (row[key] !== undefined ? row[key] : '') : '';
+    const idx = colIdx[col];
+    return idx !== undefined ? (row[idx] !== undefined ? row[idx] : '') : '';
   };
   const fechaRaw = get('fecha');
   const horaRaw  = get('hora');
@@ -1338,142 +1411,167 @@ function mapRow(row, colIdx, source) {
   };
 }
 /* =====================================================
-   CARGA PRINCIPAL
+   CARGA PRINCIPAL (CON PROCESAMIENTO INMEDIATO Y CACHÉ)
 ===================================================== */
-async function loadAllData() {
-  const sourcesPromises = SOURCES.map((src, i) =>
-    fetchCSV(src.url).then(res => {
-      markLoader(i, 'ok');
-      return { src, res, type: 'analytics' };
-    }).catch(err => {
-      markLoader(i, 'err');
-      throw err;
-    })
-  );
-  const connPromise = fetchCSV(SRC_CONN.url).then(res => {
-    markLoader('conn', 'ok');
-    return { src: SRC_CONN, res, type: 'conn' };
-  }).catch(err => {
-    markLoader('conn', 'err');
-    throw err;
-  });
-  const pausasPromise = fetchCSV(SRC_PAUSAS.url).then(res => {
-    markLoader('pausas', 'ok');
-    return { src: SRC_PAUSAS, res, type: 'pausas' };
-  }).catch(err => {
-    markLoader('pausas', 'err');
-    throw err;
-  });
+function findColIdx(headers, names) {
+  for (const n of names) {
+    const idx = headers.findIndex(h => String(h || '').trim().toUpperCase() === n.toUpperCase());
+    if (idx !== -1) return idx;
+  }
+  for (const n of names) {
+    const normN = normalize(n);
+    const idx = headers.findIndex(h => normalize(h) === normN);
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
 
-  const results = await Promise.allSettled([...sourcesPromises, connPromise, pausasPromise]);
+async function loadAllData() {
+  const progEl = document.getElementById('loader-progress');
+
+  // 1. Intentar carga instantánea desde IndexedDB
+  if (progEl) progEl.textContent = 'Verificando caché local...';
+  const cached = await readCache();
+  if (cached && cached.rawData && cached.rawData.length > 0) {
+    if (progEl) progEl.textContent = `⚡ Cargado desde caché (${cached.rawData.length.toLocaleString('es')} registros)`;
+    for (let i = 0; i < SOURCES.length; i++) markLoader(i, 'ok');
+    markLoader('conn', 'ok');
+    markLoader('pausas', 'ok');
+    STATE.connData = cached.connData || [];
+    STATE.pausasData = cached.pausasData || [];
+    const dt = new Date(cached.savedAt);
+    const lu = document.getElementById('last-update');
+    if (lu) lu.textContent = `⚡ Caché (${dt.toLocaleDateString('es-CO')} ${dt.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'})})`;
+    return cached.rawData;
+  }
+
+  // 2. Descarga paralela con liberación inmediata de memoria
+  if (progEl) progEl.textContent = `Descargando ${SOURCES.length + 2} fuentes de datos...`;
   const errors = [];
   const allRows = [];
   const connRows = [];
   const pausasRows = [];
+  let doneCount = 0;
+  const totalSources = SOURCES.length + 2;
 
-  for (let i = 0; i < results.length; i++) {
-    const r = results[i];
-    if (r.status === 'fulfilled') {
-      const { src, res, type } = r.value;
-      const headers = res.meta.fields || [];
-      const rows = res.data;
-      
-      if (type === 'analytics') {
+  const sourcesPromises = SOURCES.map((src, i) =>
+    fetchCSV(src.url).then(res => {
+      const rows = res.data || [];
+      if (rows.length > 1) {
+        const headers = rows[0];
         const colIdx = buildColIndex(headers);
-
-        // DIAGNÓSTICO: mostrar columnas encontradas por fuente
-        const colReport = Object.entries(colIdx).map(([k,v]) => `${k}→"${v}"`).join(' | ');
-        console.log(`%c[SOURCE: ${src.label}] Columnas mapeadas: ${colReport}`, 'color:#0ea5e9;font-weight:bold');
-        console.log(`  Headers originales (${headers.length}): ${headers.join(', ')}`);
-
-        // Resetear contador debug de mapRow por fuente
-        mapRow._debugCount = 0;
-        mapRow._debugSource = src.label;
-
-        const BATCH = 20000;
-        const progEl = document.getElementById('loader-progress');
-        for (let start = 0; start < rows.length; start += BATCH) {
-          const end = Math.min(start + BATCH, rows.length);
-          for (let j = start; j < end; j++) {
-            try { 
-              const mapped = mapRow(rows[j], colIdx, src.label);
-              if (mapped) {
-                const agenteUpper = mapped.agente.toUpperCase();
-                if (agenteUpper !== 'YAKELINE FIGUEROA LADINO' && agenteUpper !== 'PRUEBA DYALOGO') {
-                  allRows.push(mapped);
-                }
+        for (let j = 1; j < rows.length; j++) {
+          try {
+            const mapped = mapRow(rows[j], colIdx, src.label);
+            if (mapped) {
+              const agenteUpper = mapped.agente.toUpperCase();
+              if (agenteUpper !== 'YAKELINE FIGUEROA LADINO' && agenteUpper !== 'PRUEBA DYALOGO') {
+                allRows.push(mapped);
               }
-            } catch(e) {}
-          }
-          if (progEl) {
-            const pct = Math.min(100, Math.round(end / rows.length * 100));
-            progEl.textContent = `Procesando ${src.label}… ${pct}% (${allRows.length.toLocaleString('es')} filas)`;
-          }
-          await new Promise(resolve => setTimeout(resolve, 0));
-        }
-
-        // Resumen de registros OB=APLICA con tipif para esta fuente
-        const aplica = allRows.filter(r => r._source === src.label && r.ob === 'APLICA');
-        const conTipif = aplica.filter(r => r.tiempoTipif > 0);
-        console.log(`%c  → ${src.label}: ${rows.length} filas | OB=APLICA: ${aplica.length} | con tiempoTipif>0: ${conTipif.length}`, 'color:#22c55e');
-
-      } else if (type === 'conn') {
-        for (let j = 0; j < rows.length; j++) {
-          const row = rows[j];
-          const rawCampana = row['CAMPAÑA'] || row['CAMPANA'] || '';
-          const rawAgente = row['AGENTE'] || row['NOMBRE_AGENTE'] || row['Agente'] || '';
-          const rawMes = row['MES GESTION'] || row['MES'] || '';
-          const rawFecha = row['Inicio'] || row['INICIO'] || row['DIA MES'] || row['FECHA'] || '';
-          const dObj = parseDate(rawFecha);
-          const mesFinal = dObj ? getMesLabelCached(dObj) : (rawMes ? (String(rawMes).trim().charAt(0).toUpperCase() + String(rawMes).trim().slice(1).toLowerCase()) : 'Desconocido');
-          
-          const isAplica = String(row['OB'] || '').trim().toUpperCase() === 'APLICA';
-          const rawSemana = dObj ? getWeekRangeLabelCached(dObj) : (String(row['SEMANA']).trim() || 'Desconocida');
-          
-          connRows.push({
-             _source: 'Conn',
-             campana: String(rawCampana).trim() || 'Sin campaña',
-             agente: String(rawAgente).trim() || 'Sin agente',
-             mes: mesFinal,
-             semana: String(rawSemana).trim() || 'Desconocida',
-             fechaRaw: rawFecha,
-             fecha: dObj,
-             minutosSecs: parseTime(row['Duracion_Horas'] || row['MINUTOS']),
-             desconexionSecs: isAplica ? parseTime(row['DESCONEXION'] || row['DESCONEXIÓN']) : 0
-          });
-        }
-      } else if (type === 'pausas') {
-        for (let j = 0; j < rows.length; j++) {
-          const row = rows[j];
-          const rawCampana = row['CAMPAÑA'] || row['CAMPANA'] || '';
-          const rawAgente = row['AGENTE'] || row['NOMBRE_AGENTE'] || row['Agente'] || '';
-          const rawMes = row['MES GESTION'] || row['MES'] || '';
-          const rawFecha = row['Inicio'] || row['INICIO'] || row['DIA MES'] || row['FECHA'] || '';
-          const dObj = parseDate(rawFecha);
-          const mesFinal = dObj ? getMesLabelCached(dObj) : (rawMes ? (String(rawMes).trim().charAt(0).toUpperCase() + String(rawMes).trim().slice(1).toLowerCase()) : 'Desconocido');
-          const rawSemana = dObj ? getWeekRangeLabelCached(dObj) : (String(row['SEMANA']).trim() || 'Desconocida');
-          
-          pausasRows.push({
-             _source: 'Pausas',
-             campana: String(rawCampana).trim() || 'Sin campaña',
-             agente: String(rawAgente).trim() || 'Sin agente',
-             mes: mesFinal,
-             semana: String(rawSemana).trim() || 'Desconocida',
-             fechaRaw: rawFecha,
-             fecha: dObj,
-             pausa: String(row['PAUSA']).trim(),
-             minutosSecs: parseTime(row['Duracion_Pausa'] || row['MINUTOS'])
-          });
+            }
+          } catch(e) {}
         }
       }
-    } else { 
-      let label = 'Desconocido';
-      if (i < SOURCES.length) label = SOURCES[i].label;
-      else if (i === SOURCES.length) label = SRC_CONN.label;
-      else label = SRC_PAUSAS.label;
-      errors.push(`${label}: ${r.reason}`); 
+      res.data = null; // liberar RAM inmediatamente
+      doneCount++;
+      markLoader(i, 'ok');
+      if (progEl) progEl.textContent = `Cargadas ${doneCount}/${totalSources} fuentes (${allRows.length.toLocaleString('es')} llamadas)...`;
+    }).catch(err => {
+      doneCount++;
+      markLoader(i, 'err');
+      errors.push(`${src.label}: ${err}`);
+    })
+  );
+
+  const connPromise = fetchCSV(SRC_CONN.url).then(res => {
+    const rows = res.data || [];
+    if (rows.length > 1) {
+      const h = rows[0];
+      const iCamp = findColIdx(h, ['CAMPAÑA', 'CAMPANA']);
+      const iAge  = findColIdx(h, ['Agente', 'AGENTE', 'NOMBRE_AGENTE']);
+      const iMes  = findColIdx(h, ['MES GESTION', 'MES']);
+      const iFec  = findColIdx(h, ['Inicio', 'INICIO', 'DIA MES', 'FECHA']);
+      const iOb   = findColIdx(h, ['OB']);
+      const iSem  = findColIdx(h, ['SEMANA']);
+      const iDur  = findColIdx(h, ['Duracion_Horas', 'MINUTOS']);
+      const iDesc = findColIdx(h, ['DESCONEXION', 'DESCONEXIÓN']);
+      for (let j = 1; j < rows.length; j++) {
+        const row = rows[j];
+        const rawCampana = iCamp >= 0 ? (row[iCamp] || '') : '';
+        const rawAgente  = iAge  >= 0 ? (row[iAge]  || '') : '';
+        const rawMes     = iMes  >= 0 ? (row[iMes]  || '') : '';
+        const rawFecha   = iFec  >= 0 ? (row[iFec]  || '') : '';
+        const dObj = parseDate(rawFecha);
+        const mesFinal = dObj ? getMesLabelCached(dObj) : (rawMes ? (String(rawMes).trim().charAt(0).toUpperCase() + String(rawMes).trim().slice(1).toLowerCase()) : 'Desconocido');
+        const isAplica = iOb >= 0 && String(row[iOb] || '').trim().toUpperCase() === 'APLICA';
+        const rawSemana = dObj ? getWeekRangeLabelCached(dObj) : (iSem >= 0 ? String(row[iSem] || '').trim() : 'Desconocida');
+        connRows.push({
+          _source: 'Conn',
+          campana: String(rawCampana).trim() || 'Sin campaña',
+          agente: String(rawAgente).trim() || 'Sin agente',
+          mes: mesFinal,
+          semana: String(rawSemana).trim() || 'Desconocida',
+          fechaRaw: rawFecha,
+          fecha: dObj,
+          minutosSecs: parseTime(iDur >= 0 ? row[iDur] : 0),
+          desconexionSecs: isAplica ? parseTime(iDesc >= 0 ? row[iDesc] : 0) : 0
+        });
+      }
     }
-  }
+    res.data = null;
+    doneCount++;
+    markLoader('conn', 'ok');
+    if (progEl) progEl.textContent = `Cargadas ${doneCount}/${totalSources} fuentes (${allRows.length.toLocaleString('es')} llamadas)...`;
+  }).catch(err => {
+    doneCount++;
+    markLoader('conn', 'err');
+    errors.push(`${SRC_CONN.label}: ${err}`);
+  });
+
+  const pausasPromise = fetchCSV(SRC_PAUSAS.url).then(res => {
+    const rows = res.data || [];
+    if (rows.length > 1) {
+      const h = rows[0];
+      const iCamp = findColIdx(h, ['CAMPAÑA', 'CAMPANA']);
+      const iAge  = findColIdx(h, ['Agente', 'AGENTE', 'NOMBRE_AGENTE']);
+      const iMes  = findColIdx(h, ['MES GESTION', 'MES']);
+      const iFec  = findColIdx(h, ['Inicio', 'INICIO', 'DIA MES', 'FECHA']);
+      const iSem  = findColIdx(h, ['SEMANA']);
+      const iPau  = findColIdx(h, ['PAUSA']);
+      const iDur  = findColIdx(h, ['Duracion_Pausa', 'MINUTOS']);
+      for (let j = 1; j < rows.length; j++) {
+        const row = rows[j];
+        const rawCampana = iCamp >= 0 ? (row[iCamp] || '') : '';
+        const rawAgente  = iAge  >= 0 ? (row[iAge]  || '') : '';
+        const rawMes     = iMes  >= 0 ? (row[iMes]  || '') : '';
+        const rawFecha   = iFec  >= 0 ? (row[iFec]  || '') : '';
+        const dObj = parseDate(rawFecha);
+        const mesFinal = dObj ? getMesLabelCached(dObj) : (rawMes ? (String(rawMes).trim().charAt(0).toUpperCase() + String(rawMes).trim().slice(1).toLowerCase()) : 'Desconocido');
+        const rawSemana = dObj ? getWeekRangeLabelCached(dObj) : (iSem >= 0 ? String(row[iSem] || '').trim() : 'Desconocida');
+        pausasRows.push({
+          _source: 'Pausas',
+          campana: String(rawCampana).trim() || 'Sin campaña',
+          agente: String(rawAgente).trim() || 'Sin agente',
+          mes: mesFinal,
+          semana: String(rawSemana).trim() || 'Desconocida',
+          fechaRaw: rawFecha,
+          fecha: dObj,
+          pausa: iPau >= 0 ? String(row[iPau] || '').trim() : '',
+          minutosSecs: parseTime(iDur >= 0 ? row[iDur] : 0)
+        });
+      }
+    }
+    res.data = null;
+    doneCount++;
+    markLoader('pausas', 'ok');
+    if (progEl) progEl.textContent = `Cargadas ${doneCount}/${totalSources} fuentes (${allRows.length.toLocaleString('es')} llamadas)...`;
+  }).catch(err => {
+    doneCount++;
+    markLoader('pausas', 'err');
+    errors.push(`${SRC_PAUSAS.label}: ${err}`);
+  });
+
+  await Promise.all([...sourcesPromises, connPromise, pausasPromise]);
 
   if (errors.length > 0 && allRows.length === 0) {
     showError('No se pudo cargar ninguna fuente de datos. Errores: ' + errors.join(' | '));
@@ -1488,9 +1586,11 @@ async function loadAllData() {
 
   // ❤️ CÁLCULO AUTOMÁTICO: si TIEMPO TIPIFICACION = 0, calcular desde INICIO/FINAL
   computeTiempoMuerto(allRows);
-  const totalConTipifFinal = allRows.filter(r => r.ob === 'APLICA' && r.tiempoTipif > 0).length;
-  const totalAplicaFinal   = allRows.filter(r => r.ob === 'APLICA').length;
-  console.log(`%c[FINAL] OB=APLICA: ${totalAplicaFinal} | Con tiempoTipif>0 (después de cálculo): ${totalConTipifFinal}`, 'color:#22c55e;font-weight:bold;font-size:14px');
+
+  // Guardar en caché local en segundo plano (sin bloquear la UI)
+  if (errors.length === 0) {
+    setTimeout(() => writeCache({ rawData: allRows, connData: connRows, pausasData: pausasRows }), 1500);
+  }
 
   return allRows;
 }
